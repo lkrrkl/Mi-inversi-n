@@ -361,7 +361,20 @@ save();R();flashPhone()}
 function lm(p,k,a){if(!(a>0))return;(p.mov=p.mov||[]).unshift({t:S.turn,k,a});if(p.mov.length>60)p.mov.pop()}
 const ML={ini:['🏁 Capital inicial',1],sal:['💼 Sueldo',1],int:['🏦 Interés 0.3%',1],out:['→ SINPE a Lulubex',0],in:['← Traído de Lulubex',1]};
 const movs=v=>`<h3 style="margin-top:14px">Movimientos</h3>`+((v.mov||[]).map(m=>{const l=ML[m.k]||['',1];return `<div class="mvr"><span>T${m.t} · ${l[0]}</span><b class="${l[1]?'up':'dn'}">${l[1]?'+':'−'}${$$(m.a)}</b></div>`}).join('')||'<div class="w"><small>Aún no hay movimientos</small></div>');
-function mv(d){if(!mine())return toast('No es tu turno');const v=V(),a=+ui.am;if(!(a>0))return toast('Escribe un monto');if(d>0&&a<=v.bank){v.bank-=a;v.cash+=a;lm(v,'out',a);toast('→ SINPE a Lulubex · '+$$(a))}else if(d<0&&a<=v.cash){v.cash-=a;v.bank+=a;lm(v,'in',a);toast('← Traído a Banco · '+$$(a))}else return toast('Saldo insuficiente');save();R();flashPhone()}
+function mv(d){if(!mine())return toast('No es tu turno');const v=V(),a=+ui.am;if(!(a>0))return toast('Escribe un monto');
+/* === AVISO LEGAL ≥ $10.000 por turno (banco ↔ Lulubex) === */
+const turnMov=(v.mov||[]).filter(m=>m.t===S.turn&&(m.k==='out'||m.k==='in')).reduce((s,m)=>s+m.a,0);
+const totalThisTurn=turnMov+a;
+if(a>=10000||totalThisTurn>=10000){
+  const msg='¿Está seguro de continuar?\n\n'+
+    'Los movimientos iguales o superiores a $10.000 en un turno podrían implicar la obligación de justificar la procedencia de los fondos e impuestos.\n\n'+
+    'La Ley del Impuesto sobre la Renta, Ley 7092, establece una tarifa general del 15% sobre las ganancias de capital gravadas.';
+  if(!confirm(msg))return;
+}
+if(d>0&&a<=v.bank){v.bank-=a;v.cash+=a;lm(v,'out',a);toast('→ SINPE a Lulubex · '+$$(a))}
+else if(d<0&&a<=v.cash){v.cash-=a;v.bank+=a;lm(v,'in',a);toast('← Traído a Banco · '+$$(a))}
+else return toast('Saldo insuficiente');
+save();R();flashPhone()}
 function fw(s){const w=V().w,i=w.indexOf(s);if(i<0){w.push(s);toast('★ Añadido a seguimiento · '+s)}else{w.splice(i,1);toast('Seguimiento quitado · '+s)}save();R()}
 function op(s){ui.from=ui.a;ui.s=s;ui.a='d';R()}
 const DM={AAPLx:'apple.com',AMZNx:'amazon.com',GOOGLx:'google.com',NVDAx:'nvidia.com',TSLAx:'tesla.com',MSTRx:'strategy.com',CRCLx:'circle.com',SPYx:'ssga.com',ANTx:'anthropic.com',GLDx:'spdrgoldshares.com',QQQx:'invesco.com',HOODx:'robinhood.com'};
