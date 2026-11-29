@@ -366,15 +366,19 @@ function mv(d){if(!mine())return toast('No es tu turno');const v=V(),a=+ui.am;if
 const turnMov=(v.mov||[]).filter(m=>m.t===S.turn&&(m.k==='out'||m.k==='in')).reduce((s,m)=>s+m.a,0);
 const totalThisTurn=turnMov+a;
 if(a>=10000||totalThisTurn>=10000){
-  const msg='¿Está seguro de continuar?\n\n'+
-    'Los movimientos iguales o superiores a $10.000 en un turno podrían implicar la obligación de justificar la procedencia de los fondos e impuestos.\n\n'+
-    'La Ley del Impuesto sobre la Renta, Ley 7092, establece una tarifa general del 15% sobre las ganancias de capital gravadas.';
-  if(!confirm(msg))return;
+  window._mvPending={d,a};
+  dlg(`<h1 class="t1">⚠️ Aviso de cumplimiento</h1>
+<p style="line-height:1.45">¿Está seguro de continuar?</p>
+<p style="line-height:1.45;font-size:15px">Los movimientos <b>iguales o superiores a $10.000</b> en un turno podrían implicar la obligación de <b>justificar la procedencia de los fondos</b> e impuestos.</p>
+<p style="line-height:1.45;font-size:14px;opacity:.9">La <b>Ley del Impuesto sobre la Renta, Ley 7092</b>, establece una tarifa general del <b>15%</b> sobre las ganancias de capital gravadas.</p>
+<p style="margin-top:10px;font-size:13px;opacity:.75">Monto de este movimiento: <b>${$$(a)}</b>${turnMov>0?' · Acumulado del turno: <b>'+$$(totalThisTurn)+'</b>':''}</p>
+<button onclick="mvConfirm()">Sí, continuar</button>
+<button class="g" onclick="dlx();window._mvPending=null">Cancelar</button>`);
+  return;
 }
-if(d>0&&a<=v.bank){v.bank-=a;v.cash+=a;lm(v,'out',a);toast('→ SINPE a Lulubex · '+$$(a))}
-else if(d<0&&a<=v.cash){v.cash-=a;v.bank+=a;lm(v,'in',a);toast('← Traído a Banco · '+$$(a))}
-else return toast('Saldo insuficiente');
-save();R();flashPhone()}
+mvDo(d,a)}
+function mvConfirm(){const p=window._mvPending;if(!p)return;dlx();window._mvPending=null;mvDo(p.d,p.a)}
+function mvDo(d,a){const v=V();if(d>0&&a<=v.bank){v.bank-=a;v.cash+=a;lm(v,'out',a);toast('→ SINPE a Lulubex · '+$$(a))}else if(d<0&&a<=v.cash){v.cash-=a;v.bank+=a;lm(v,'in',a);toast('← Traído a Banco · '+$$(a))}else return toast('Saldo insuficiente');save();R();flashPhone()}
 function fw(s){const w=V().w,i=w.indexOf(s);if(i<0){w.push(s);toast('★ Añadido a seguimiento · '+s)}else{w.splice(i,1);toast('Seguimiento quitado · '+s)}save();R()}
 function op(s){ui.from=ui.a;ui.s=s;ui.a='d';R()}
 const DM={AAPLx:'apple.com',AMZNx:'amazon.com',GOOGLx:'google.com',NVDAx:'nvidia.com',TSLAx:'tesla.com',MSTRx:'strategy.com',CRCLx:'circle.com',SPYx:'ssga.com',ANTx:'anthropic.com',GLDx:'spdrgoldshares.com',QQQx:'invesco.com',HOODx:'robinhood.com'};
